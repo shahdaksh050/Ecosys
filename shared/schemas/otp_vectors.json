@@ -1,0 +1,170 @@
+[
+  {
+    "id": "pos_apple_id",
+    "sender": "Apple",
+    "title": "Messages",
+    "body": "Your Apple ID code is: 482910. Do not share it with anyone.",
+    "expectedCode": "482910"
+  },
+  {
+    "id": "pos_google_prefix",
+    "sender": "Google",
+    "title": "Messages",
+    "body": "G-849201 is your Google verification code.",
+    "expectedCode": "849201"
+  },
+  {
+    "id": "pos_chase_login",
+    "sender": "Chase",
+    "title": "Messages",
+    "body": "Use 194028 to verify your Chase login. Valid for 10 minutes.",
+    "expectedCode": "194028"
+  },
+  {
+    "id": "pos_four_digit_otp",
+    "sender": "BankAuth",
+    "title": "Messages",
+    "body": "Your one-time passcode is 7391. Never share this OTP.",
+    "expectedCode": "7391"
+  },
+  {
+    "id": "pos_github_eight_digit",
+    "sender": "GitHub",
+    "title": "Messages",
+    "body": "GitHub: 91827364 is your 2FA authentication code.",
+    "expectedCode": "91827364"
+  },
+  {
+    "id": "pos_amazon_security",
+    "sender": "Amazon",
+    "title": "Messages",
+    "body": "102938 is your Amazon security code.",
+    "expectedCode": "102938"
+  },
+  {
+    "id": "pos_slack_five_digit",
+    "sender": "Slack",
+    "title": "Messages",
+    "body": "Code: 55102. Enter this to sign in to Slack.",
+    "expectedCode": "55102"
+  },
+  {
+    "id": "pos_microsoft_seven_digit",
+    "sender": "Microsoft",
+    "title": "Messages",
+    "body": "Your Microsoft verification code is 6291041",
+    "expectedCode": "6291041"
+  },
+  {
+    "id": "pos_stripe_hyphenated",
+    "sender": "Stripe",
+    "title": "Messages",
+    "body": "Stripe: Use verification code 384-910 to confirm.",
+    "expectedCode": "384910"
+  },
+  {
+    "id": "pos_paypal_security",
+    "sender": "PayPal",
+    "title": "Messages",
+    "body": "PayPal: Your security code is 990123. It expires in 5 minutes.",
+    "expectedCode": "990123"
+  },
+  {
+    "id": "pos_instagram_hash",
+    "sender": "Instagram",
+    "title": "Messages",
+    "body": "#448210 is your Instagram code",
+    "expectedCode": "448210"
+  },
+  {
+    "id": "pos_coinbase_leading_zeros",
+    "sender": "Coinbase",
+    "title": "Messages",
+    "body": "2FA code for Coinbase: 004812",
+    "expectedCode": "004812"
+  },
+  {
+    "id": "neg_currency_usd_symbol",
+    "sender": "BankAlert",
+    "title": "Messages",
+    "body": "You spent $1234 at Best Buy today.",
+    "expectedCode": null
+  },
+  {
+    "id": "neg_currency_inr_symbol",
+    "sender": "UPI",
+    "title": "Messages",
+    "body": "Payment of ₹45000 received via UPI.",
+    "expectedCode": null
+  },
+  {
+    "id": "neg_currency_decimal",
+    "sender": "Billing",
+    "title": "Messages",
+    "body": "Your invoice total is USD 2499.00.",
+    "expectedCode": null
+  },
+  {
+    "id": "neg_iso_date_time",
+    "sender": "Clinic",
+    "title": "Calendar",
+    "body": "Appointment confirmed for 2026-11-26 at 14:30.",
+    "expectedCode": null
+  },
+  {
+    "id": "neg_us_date",
+    "sender": "Calendar",
+    "title": "Messages",
+    "body": "Meeting moved to 11/26/2026.",
+    "expectedCode": null
+  },
+  {
+    "id": "neg_phone_number",
+    "sender": "Contact",
+    "title": "Messages",
+    "body": "Call me back at +1 (555) 123-4567 or ext 8901.",
+    "expectedCode": null
+  },
+  {
+    "id": "neg_zip_apt",
+    "sender": "Delivery",
+    "title": "Messages",
+    "body": "Package delivered to 94107, Apt 1204.",
+    "expectedCode": null
+  },
+  {
+    "id": "neg_order_number",
+    "sender": "UPS",
+    "title": "Messages",
+    "body": "Order #884920 has shipped via UPS.",
+    "expectedCode": null
+  },
+  {
+    "id": "neg_plain_number_no_cue",
+    "sender": "DevBot",
+    "title": "Slack",
+    "body": "There are 2048 bytes in the buffer.",
+    "expectedCode": null
+  },
+  {
+    "id": "neg_card_last4_currency",
+    "sender": "Bank",
+    "title": "Messages",
+    "body": "Card ending in 4321 was charged $59.99.",
+    "expectedCode": null
+  },
+  {
+    "id": "neg_flight_gate",
+    "sender": "Airline",
+    "title": "Messages",
+    "body": "Flight 1492 departs from Gate 2045.",
+    "expectedCode": null
+  },
+  {
+    "id": "neg_tracking_nine_digits",
+    "sender": "FedEx",
+    "title": "Messages",
+    "body": "123456789 is your tracking reference number.",
+    "expectedCode": null
+  }
+]

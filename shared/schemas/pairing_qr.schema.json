@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ecosys.local/schemas/pairing_qr.schema.json",
+  "title": "PairingQrPayload v1",
+  "description": "QR pairing payload contract. URI format: ecosys://pair?v=1&id=<lowercase_uuid>&name=<urlEncoded>&port=<1..65535>&pk=<urlEncodedBase64_32B>&code=<6digits>",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "id",
+    "name",
+    "port",
+    "pk",
+    "code"
+  ],
+  "properties": {
+    "v": {
+      "type": "integer",
+      "const": 1,
+      "description": "QR payload version."
+    },
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "Lowercase canonical device UUID."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "Human-readable device host name."
+    },
+    "port": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535,
+      "description": "TLS WebSocket/HTTPS listening port."
+    },
+    "pk": {
+      "type": "string",
+      "contentEncoding": "base64",
+      "pattern": "^[A-Za-z0-9+/]{43}=$",
+      "description": "Standard Base64 encoding of 32-byte non-zero X25519 public key."
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[0-9]{6}$",
+      "description": "6-digit pairing verification code (string to preserve leading zeros)."
+    }
+  }
+}

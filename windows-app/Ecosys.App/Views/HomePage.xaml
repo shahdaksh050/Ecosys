@@ -1,0 +1,130 @@
+<Page
+    x:Class="Ecosys.App.Views.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:Ecosys.App.ViewModels">
+
+    <ScrollViewer Padding="24,16,24,24">
+        <StackPanel Spacing="20" MaxWidth="920">
+
+            <!-- Device Status Card (Live Status) -->
+            <Border
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="20">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                    <Border
+                        Width="52" Height="52"
+                        CornerRadius="14"
+                        Background="{ThemeResource AccentFillColorDefaultBrush}">
+                        <FontIcon Glyph="&#xE8EA;" FontSize="24" Foreground="White"/>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock x:Name="DeviceNameText" Text="{x:Bind ViewModel.DeviceName, Mode=OneWay}" Style="{ThemeResource SubtitleTextBlockStyle}"/>
+                            <Ellipse Width="10" Height="10" Fill="{x:Bind ViewModel.StatusDotBrush, Mode=OneWay}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="{x:Bind ViewModel.LastSyncText, Mode=OneWay}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    </StackPanel>
+
+                    <Border Grid.Column="2" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="10" Padding="12,6" VerticalAlignment="Center">
+                        <TextBlock Text="{x:Bind ViewModel.ConnectionBadgeText, Mode=OneWay}" Style="{ThemeResource CaptionTextBlockStyle}"/>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- QR Pairing Card (for optional iOS App pairing) -->
+            <Border
+                x:Name="PairingCard"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="24">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="24">
+                    <Border Background="White" CornerRadius="12" Padding="12">
+                        <Image x:Name="QrImage" Source="{x:Bind ViewModel.QrCodeImage, Mode=OneWay}" Width="168" Height="168"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="10">
+                        <TextBlock Text="Pair Your iPhone (Optional iOS App)" Style="{ThemeResource TitleTextBlockStyle}"/>
+                        <TextBlock Text="BLE Notifications, 2FA OTPs, AirPlay Mirroring, and the Safari AirDrop Portal work with zero app. For background Clipboard &amp; Focus Sync, scan this QR with the Ecosys iOS app." TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        <Button Content="Regenerate QR Code" Click="RegenerateQr_Click" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Quick Actions 2x2 Grid -->
+            <TextBlock Text="Continuity Quick Actions" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                <Button Grid.Row="0" Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="16" CornerRadius="10" Command="{x:Bind ViewModel.OpenAirDropCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="14">
+                        <FontIcon Glyph="&#xE8B7;" FontSize="22" Foreground="#0A84FF"/>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="AirDrop Files" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock Text="Zero-App Safari Portal + LAN transfer" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="16" CornerRadius="10" Command="{x:Bind ViewModel.OpenMirrorCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="14">
+                        <FontIcon Glyph="&#xE8A7;" FontSize="22" Foreground="#0A84FF"/>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Mirror iPhone" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock Text="AirPlay 2 + BLE Mouse &amp; Keyboard" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Row="1" Grid.Column="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="16" CornerRadius="10" Command="{x:Bind ViewModel.OpenClipboardCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="14">
+                        <FontIcon Glyph="&#xF0E3;" FontSize="22" Foreground="#0A84FF"/>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Universal Clipboard" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock Text="Sync text, links &amp; Focus Mode" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Button>
+
+                <Button Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="16" CornerRadius="10" Command="{x:Bind ViewModel.OpenNotificationsCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="14">
+                        <FontIcon Glyph="&#xE7E7;" FontSize="22" Foreground="#0A84FF"/>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Notifications &amp; 2FA" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
+                            <TextBlock Text="BLE ANCS + OTP Auto-Copier" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- Recent Activity -->
+            <TextBlock Text="Live Continuity Activity" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
+            <ItemsControl ItemsSource="{x:Bind ViewModel.RecentActivities}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:RecentActivityItem">
+                        <Border
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="14,10"
+                            Margin="0,0,0,8">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="#0A84FF"/>
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Text="{x:Bind Title}" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
+                                    <TextBlock Text="{x:Bind Subtitle}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Text="{x:Bind TimeAgo}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

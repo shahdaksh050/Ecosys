@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ecosys.local/schemas/protocol_messages.schema.json",
+  "title": "Ecosys Protocol Messages v1",
+  "description": "Inner JSON payload DTO schemas for all 14 EcosysEnvelope v1 message types plus chunked transfer HTTP headers.",
+  "type": "object",
+  "$defs": {
+    "PairHelloPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deviceId", "deviceName", "platform", "publicKeyB64", "pairingCode", "protocolVersion"],
+      "properties": {
+        "deviceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "deviceName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "platform": { "type": "string", "enum": ["iOS", "Windows"] },
+        "publicKeyB64": { "type": "string", "minLength": 44, "maxLength": 44 },
+        "pairingCode": { "type": "string", "pattern": "^[0-9]{6}$" },
+        "protocolVersion": { "type": "integer", "const": 1 }
+      }
+    },
+    "PairConfirmPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["deviceId", "deviceName", "platform", "publicKeyB64", "accepted"],
+      "properties": {
+        "deviceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "deviceName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "platform": { "type": "string", "enum": ["iOS", "Windows"] },
+        "publicKeyB64": { "type": "string", "minLength": 44, "maxLength": 44 },
+        "accepted": { "type": "boolean" },
+        "reason": { "type": ["string", "null"] }
+      }
+    },
+    "PingPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seq", "sentAtMs"],
+      "properties": {
+        "seq": { "type": "integer", "minimum": 0 },
+        "sentAtMs": { "type": "integer", "minimum": 0 },
+        "echo": { "type": ["string", "null"] }
+      }
+    },
+    "StatusUpdatePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "batteryPercent": { "type": ["integer", "null"], "minimum": 0, "maximum": 100 },
+        "isCharging": { "type": ["boolean", "null"] },
+        "activeFocusMode": { "type": ["string", "null"] },
+        "isMirroringActive": { "type": ["boolean", "null"] },
+        "appVersion": { "type": ["string", "null"] }
+      }
+    },
+    "TransferFileDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "mimeType", "sizeBytes", "sha256"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "mimeType": { "type": "string", "minLength": 1 },
+        "sizeBytes": { "type": "integer", "minimum": 0 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "AirDropOfferPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["transferId", "autoAccept", "totalBytes", "files"],
+      "properties": {
+        "transferId": { "type": "string", "minLength": 1 },
+        "autoAccept": { "type": "boolean" },
+        "totalBytes": { "type": "integer", "minimum": 0 },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/TransferFileDescriptor" }
+        }
+      }
+    },
+    "AirDropAckPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["transferId", "accepted"],
+      "properties": {
+        "transferId": { "type": "string", "minLength": 1 },
+        "accepted": { "type": "boolean" },
+        "rejectedReason": { "type": ["string", "null"] },
+        "resumeOffsets": {
+          "type": ["object", "null"],
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "AirDropCancelPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["transferId"],
+      "properties": {
+        "transferId": { "type": "string", "minLength": 1 },
+        "reason": { "type": ["string", "null"] }
+      }
+    },
+    "HandoffOpenPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "value"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["url", "maps", "text"] },
+        "value": { "type": "string", "minLength": 1 },
+        "title": { "type": ["string", "null"] }
+      }
+    },
+    "ClipboardSyncPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["changeId", "contentType", "originDeviceId", "createdAtMs"],
+      "properties": {
+        "changeId": { "type": "string", "minLength": 1 },
+        "contentType": { "type": "string", "enum": ["text/plain", "text/uri-list", "image/png"] },
+        "text": { "type": ["string", "null"] },
+        "dataB64": { "type": ["string", "null"] },
+        "originDeviceId": { "type": "string", "minLength": 1 },
+        "createdAtMs": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "FocusSyncPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "modeName", "source", "updatedAtMs"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "modeName": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "enum": ["iOS", "Windows"] },
+        "updatedAtMs": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "ScanRequestPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestId", "copyToClipboard", "outputFormat"],
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1 },
+        "targetFolder": { "type": ["string", "null"] },
+        "copyToClipboard": { "type": "boolean" },
+        "outputFormat": { "type": "string", "enum": ["pdf", "png"] }
+      }
+    },
+    "ScanResultPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestId", "success"],
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1 },
+        "success": { "type": "boolean" },
+        "mimeType": { "type": ["string", "null"] },
+        "transferId": { "type": ["string", "null"] },
+        "inlineDataB64": { "type": ["string", "null"] },
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "SketchRequestPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestId", "transparentBackground", "outputFormat"],
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1 },
+        "transparentBackground": { "type": "boolean" },
+        "outputFormat": { "type": "string", "enum": ["png", "svg"] }
+      }
+    },
+    "SketchResultPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestId", "success"],
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1 },
+        "success": { "type": "boolean" },
+        "mimeType": { "type": ["string", "null"] },
+        "transferId": { "type": ["string", "null"] },
+        "inlineDataB64": { "type": ["string", "null"] },
+        "error": { "type": ["string", "null"] }
+      }
+    },
+    "ChunkUploadHeaders": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "X-Ecosys-Device",
+        "X-Ecosys-File-Id",
+        "X-Ecosys-Offset",
+        "X-Ecosys-Chunk-Sha256",
+        "X-Ecosys-Signature"
+      ],
+      "properties": {
+        "X-Ecosys-Device": { "type": "string", "minLength": 1 },
+        "X-Ecosys-File-Id": { "type": "string", "minLength": 1 },
+        "X-Ecosys-Offset": { "type": "string", "pattern": "^[0-9]+$" },
+        "X-Ecosys-Chunk-Sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "X-Ecosys-Signature": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}

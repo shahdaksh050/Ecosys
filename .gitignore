@@ -1,0 +1,60 @@
+# .NET / Windows
+bin/
+obj/
+dist/
+publish/
+Ecosys.exe
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+/packages/
+windows-app/packages/
+!ios-app/Packages/
+!ios-app/Packages/**
+.nuget/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# CMake / Native C++
+build/
+out/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+*.vcxproj
+*.vcxproj.filters
+
+# Swift / Xcode / iOS
+.build/
+.swiftpm/
+DerivedData/
+ios-app/*.xcodeproj/
+ios-app/*.xcworkspace/
+*.xcuserstate
+*.xcuserdata/
+*.ipa
+*.xcarchive
+*.dSYM.zip
+*.dSYM
+
+# Teamwork Agent Metadata (keep separate from repo history)
+.agents/
+
+# OS & Secrets
+.DS_Store
+Thumbs.db
+Desktop.ini
+.env
+.env.*
+*.pfx
+*.p12
+*.mobileprovision
+*.cer
+*.key

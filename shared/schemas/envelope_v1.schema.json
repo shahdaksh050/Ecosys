@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ecosys.local/schemas/envelope_v1.schema.json",
+  "title": "EcosysEnvelope v1",
+  "description": "Encrypted wire envelope for Ecosys TLS WebSocket control plane. Canonical AAD = UTF8(\"{version}|{msgId}|{senderDeviceId}|{timestampMs}|{type}\"). Ciphertext = Base64(cipherBytes || tag16) using AES-256-GCM.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "msgId",
+    "senderDeviceId",
+    "timestampMs",
+    "type",
+    "nonce",
+    "ciphertext"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Protocol envelope version (must be 1)."
+    },
+    "msgId": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "Lowercase canonical UUID v4 message identifier."
+    },
+    "senderDeviceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[^|\\r\\n]+$",
+      "description": "Non-empty sender device identifier (must not contain '|', '\\r', or '\\n' to preserve canonical AAD boundaries)."
+    },
+    "timestampMs": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Unix epoch timestamp in milliseconds."
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "pair.hello",
+        "pair.confirm",
+        "ping",
+        "status.update",
+        "airdrop.offer",
+        "airdrop.ack",
+        "airdrop.cancel",
+        "handoff.open",
+        "clipboard.sync",
+        "focus.sync",
+        "scan.request",
+        "scan.result",
+        "sketch.request",
+        "sketch.result"
+      ],
+      "description": "Control-plane message type identifier."
+    },
+    "nonce": {
+      "type": "string",
+      "contentEncoding": "base64",
+      "pattern": "^[A-Za-z0-9+/]{16}$",
+      "description": "Standard Base64 encoding of exact 12-byte AES-256-GCM nonce."
+    },
+    "ciphertext": {
+      "type": "string",
+      "contentEncoding": "base64",
+      "minLength": 24,
+      "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+      "description": "Standard Base64 encoding of AES-256-GCM (cipherBytes || tag16). Minimum 16 bytes decoded."
+    }
+  },
+  "x-ecosys-spec": {
+    "aadFormat": "{version}|{msgId}|{senderDeviceId}|{timestampMs}|{type}",
+    "cipherPacking": "Base64(cipherBytes || tag16)",
+    "hkdfSalt": "ecosys-v1",
+    "hkdfInfoFormat": "{sortedLowercaseId1}|{sortedLowercaseId2}"
+  }
+}

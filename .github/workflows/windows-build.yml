@@ -1,0 +1,163 @@
+name: Build Windows App
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'windows-app/**'
+      - 'shared/schemas/**'
+      - '.github/workflows/windows-build.yml'
+  pull_request:
+    paths:
+      - 'windows-app/**'
+      - 'shared/schemas/**'
+      - '.github/workflows/windows-build.yml'
+  workflow_dispatch:
+
+env:
+  SOLUTION: 'windows-app/Ecosys.sln'
+  APP_PROJECT: 'windows-app/Ecosys.App/Ecosys.App.csproj'
+  DOTNET_VERSION: '8.0.x'
+  CONFIGURATION: 'Release'
+  RUNTIME: 'win-x64'
+
+jobs:
+  build-windows:
+    name: Build & Test Windows Solution
+    runs-on: windows-2025
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Display .NET info
+        run: dotnet --info
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+            windows-app/.nuget
+          key: ${{ runner.os }}-nuget-${{ hashFiles('windows-app/**/*.csproj', 'windows-app/nuget.config') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Restore NuGet packages
+        run: dotnet restore ${{ env.SOLUTION }} --verbosity minimal
+
+      - name: Build all projects
+        run: >
+          dotnet build ${{ env.SOLUTION }}
+          --configuration ${{ env.CONFIGURATION }}
+          --no-restore
+          --verbosity minimal
+          -p:GeneratePackageOnBuild=false
+
+      - name: Run unit tests
+        run: >
+          dotnet test ${{ env.SOLUTION }}
+          --configuration ${{ env.CONFIGURATION }}
+          --no-build
+          --verbosity normal
+          --logger "trx;LogFileName=TestResults.trx"
+          --logger "console;verbosity=detailed"
+          --collect:"XPlat Code Coverage"
+          --results-directory ./TestResults
+
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-${{ github.sha }}
+          path: |
+            TestResults/**/*.trx
+            TestResults/**/coverage.cobertura.xml
+          retention-days: 14
+
+      - name: Publish self-contained Windows app
+        run: >
+          dotnet publish ${{ env.APP_PROJECT }}
+          --configuration ${{ env.CONFIGURATION }}
+          --runtime ${{ env.RUNTIME }}
+          --self-contained false
+          --no-restore
+          --output ./publish/Ecosys
+          -p:PublishReadyToRun=true
+          -p:PublishSingleFile=false
+          --verbosity minimal
+
+      - name: Verify published output
+        shell: pwsh
+        run: |
+          $publishDir = ".\publish\Ecosys"
+          if (-not (Test-Path $publishDir)) {
+            Write-Error "Publish directory '$publishDir' not found"
+            exit 1
+          }
+          $exeFiles = Get-ChildItem -Path $publishDir -Filter "*.exe" -Recurse
+          if ($exeFiles.Count -eq 0) {
+            Write-Error "No .exe found in publish output — build may have failed silently"
+            exit 1
+          }
+          Write-Host "✅ Published executables:"
+          $exeFiles | ForEach-Object { Write-Host "  $($_.FullName) ($([Math]::Round($_.Length / 1MB, 2)) MB)" }
+
+          $totalSize = (Get-ChildItem -Path $publishDir -Recurse | Measure-Object -Property Length -Sum).Sum
+          Write-Host "📦 Total publish size: $([Math]::Round($totalSize / 1MB, 1)) MB"
+
+      - name: Write build summary
+        if: always()
+        shell: pwsh
+        run: |
+          $summary = @"
+          ## Windows Build Summary
+
+          | Property | Value |
+          |----------|-------|
+          | Configuration | ${{ env.CONFIGURATION }} |
+          | Runtime | ${{ env.RUNTIME }} |
+          | .NET Version | ${{ env.DOTNET_VERSION }} |
+          | Commit | ${{ github.sha }} |
+          | Self-Contained | false (requires .NET 8 runtime on host) |
+          "@
+
+          if (Test-Path ".\publish\Ecosys") {
+            $totalSize = (Get-ChildItem -Path ".\publish\Ecosys" -Recurse | Measure-Object -Property Length -Sum).Sum
+            $summary += "`n| Publish Size | $([Math]::Round($totalSize / 1MB, 1)) MB |"
+          }
+
+          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+
+      - name: Upload Windows app artifact
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: Ecosys-Windows-${{ github.sha }}
+          path: publish/Ecosys/
+          if-no-files-found: error
+          retention-days: 14
+
+  notify-success:
+    runs-on: ubuntu-latest
+    needs: build-windows
+    if: success() && github.ref == 'refs/heads/main'
+    steps:
+      - name: Post success summary
+        run: |
+          echo "✅ Windows build succeeded for commit ${{ github.sha }}." >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Download the app from the Actions tab → Artifacts → **Ecosys-Windows-${{ github.sha }}**." >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Installation" >> $GITHUB_STEP_SUMMARY
+          echo "1. Extract the ZIP." >> $GITHUB_STEP_SUMMARY
+          echo "2. Install [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) if not already installed." >> $GITHUB_STEP_SUMMARY
+          echo "3. Run \`Ecosys.App.exe\`." >> $GITHUB_STEP_SUMMARY

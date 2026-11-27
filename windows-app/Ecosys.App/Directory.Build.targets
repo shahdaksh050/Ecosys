@@ -1,0 +1,22 @@
+<Project>
+  <!-- Imported after NuGet buildTransitive targets: skip VS-only AppxPackage tasks for unpackaged CLI builds -->
+  <Target Name="CopyLocalFilesOutputGroup" Returns="@(CopyLocalFilesOutputGroupOutput)">
+    <ItemGroup>
+      <CopyLocalFilesOutputGroupOutput Include="@(ReferenceCopyLocalPaths)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="GetMrtPackagingOutputs" Returns="@(PackagingOutputs)" />
+
+  <Target Name="_GetDefaultResourceLanguage">
+    <PropertyGroup>
+      <DefaultResourceLanguage>en-US</DefaultResourceLanguage>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="_GetPackageArchitecture">
+    <PropertyGroup>
+      <PackageArchitecture>x64</PackageArchitecture>
+    </PropertyGroup>
+  </Target>
+</Project>

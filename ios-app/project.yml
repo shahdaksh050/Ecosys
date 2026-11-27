@@ -1,0 +1,62 @@
+name: Ecosys
+options:
+  bundleIdPrefix: com.ecosys
+  deploymentTarget:
+    iOS: "18.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+
+packages:
+  EcosysCore:
+    path: Packages/EcosysCore
+
+targets:
+  Ecosys:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: Ecosys
+      - path: EcosysIntents
+    info:
+      path: Ecosys/Info.plist
+    entitlements:
+      path: Ecosys/Ecosys.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ecosys.app
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: NO
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: NO
+    dependencies:
+      - package: EcosysCore
+      - target: EcosysShare
+        embed: true
+        codeSign: true
+
+  EcosysShare:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: Ecosys
+      - path: EcosysIntentsShare
+    info:
+      path: EcosysShare/Info.plist
+    entitlements:
+      path: EcosysShare/EcosysShare.entitlements
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ecosys.app.share
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: NO
+    dependencies:
+      - package: EcosysCore

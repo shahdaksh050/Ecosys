@@ -1,0 +1,19 @@
+<Application
+    x:Class="Ecosys.App.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <Color x:Key="EcosysPrimaryColor">#FF0A84FF</Color>
+            <Color x:Key="EcosysSuccessColor">#FF30D158</Color>
+            <Color x:Key="EcosysDestructiveColor">#FFFF453A</Color>
+            <SolidColorBrush x:Key="EcosysPrimaryBrush" Color="{StaticResource EcosysPrimaryColor}" />
+            <SolidColorBrush x:Key="EcosysSuccessBrush" Color="{StaticResource EcosysSuccessColor}" />
+            <SolidColorBrush x:Key="EcosysDestructiveBrush" Color="{StaticResource EcosysDestructiveColor}" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

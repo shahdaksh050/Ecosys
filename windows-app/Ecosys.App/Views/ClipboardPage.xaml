@@ -1,0 +1,61 @@
+<Page
+    x:Class="Ecosys.App.Views.ClipboardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer Padding="24,16,24,24">
+        <StackPanel Spacing="20" MaxWidth="920">
+            <!-- Status Banner -->
+            <TextBlock x:Name="ClipboardStatusText" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+
+            <!-- Clipboard Sync Card -->
+            <Border
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="20">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Universal Clipboard" Style="{ThemeResource SubtitleTextBlockStyle}"/>
+                    <TextBox x:Name="ClipboardInput" Header="Current Clipboard / Text to Push" AcceptsReturn="True" Height="100" PlaceholderText="Paste or type text/URL to sync to your iPhone…"/>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button Content="Push to iPhone" Style="{ThemeResource AccentButtonStyle}" Click="PushClipboard_Click"/>
+                        <Button Content="Load Windows Clipboard" Click="LoadLocalClipboard_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Handoff URL Card -->
+            <Border
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="20">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Instant Handoff" Style="{ThemeResource SubtitleTextBlockStyle}"/>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <TextBox x:Name="HandoffUrlBox" PlaceholderText="https://example.com"/>
+                        <Button Grid.Column="1" Content="Open on iPhone" Style="{ThemeResource AccentButtonStyle}" Click="HandoffUrl_Click"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Focus Mode Sync Card -->
+            <Border
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="20">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="Bidirectional Focus Mode (Do Not Disturb)" Style="{ThemeResource BodyStrongTextBlockStyle}"/>
+                        <TextBlock x:Name="FocusStatusText" Text="Syncs iPhone Focus state with Windows 11 Do Not Disturb" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    </StackPanel>
+                    <ToggleSwitch x:Name="FocusToggle" Grid.Column="1" Toggled="FocusToggle_Toggled"/>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
