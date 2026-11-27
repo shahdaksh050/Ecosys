@@ -207,10 +207,15 @@ public sealed partial class MainWindow : Window
 
     private void MainWindow_Closed(object sender, WindowEventArgs args)
     {
-        // Hide to tray instead of closing
-        args.Handled = true;
-        var appWindow = GetAppWindow();
-        appWindow?.Hide();
+        // Only hide to tray if a tray icon actually exists; otherwise quit cleanly so the app doesn't stay invisible.
+        if (App.IsTrayIconActive)
+        {
+            args.Handled = true;
+            GetAppWindow()?.Hide();
+            return;
+        }
+
+        App.ShutdownFromWindowClose();
     }
 
     // ─────────────────────────────────────────────────────────────────────────

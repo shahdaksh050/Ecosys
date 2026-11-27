@@ -50,16 +50,36 @@ public partial class App : Application
 
     private static Mutex? _singleInstanceMutex;
     private const string MutexName = "Ecosys_SingleInstance_{F3A7C4D1-9B2E-4A8F-B65C-123456789ABC}";
+    private const int SwShow = 5;
+    private const int SwRestore = 9;
+    private const int AsfwAny = -1;
     private TaskbarIcon? _trayIcon;
     private string? _lastRemoteClipboardText;
     public static MainWindow? MainWindowInstance { get; private set; }
+    public static bool IsTrayIconActive { get; private set; }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool IsIconic(IntPtr hWnd);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool AllowSetForegroundWindow(int dwProcessId);
 
     public App()
     {
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
-            File.WriteAllText(Path.Combine(Path.GetTempPath(), "ecosys_crash.txt"), e.ExceptionObject?.ToString() ?? "Unknown");
+        {
+            try { File.WriteAllText(Path.Combine(Path.GetTempPath(), "ecosys_crash.txt"), e.ExceptionObject?.ToString() ?? "Unknown"); } catch { }
+        };
         this.UnhandledException += (_, e) =>
-            File.WriteAllText(Path.Combine(Path.GetTempPath(), "ecosys_crash.txt"), $"{e.Message}\n{e.Exception}");
+        {
+            try { File.WriteAllText(Path.Combine(Path.GetTempPath(), "ecosys_crash.txt"), $"{e.Message}\n{e.Exception}"); } catch { }
+        };
         this.InitializeComponent();
     }
 
@@ -69,32 +89,59 @@ public partial class App : Application
         {
             var cmdArgs = Environment.GetCommandLineArgs().Skip(1).ToArray();
             string? initialAirDropFile = ParseAirDropArg(cmdArgs);
+            string[] dispatchPayload = !string.IsNullOrEmpty(initialAirDropFile) && File.Exists(initialAirDropFile)
+                ? [initialAirDropFile]
+                : [NamedPipeControlServer.ShowCommand];
 
             _singleInstanceMutex = new Mutex(true, MutexName, out bool createdNew);
             if (!createdNew)
             {
-                // Forward --airdrop file or --show request to the already-running instance before exiting
-                _ = Task.Run(async () =>
-                {
-                    if (!string.IsNullOrEmpty(initialAirDropFile) && File.Exists(initialAirDropFile))
-                        await EcosysContextMenu.DispatchToRunningDaemonAsync([initialAirDropFile]);
-                    else
-                        await EcosysContextMenu.DispatchToRunningDaemonAsync([NamedPipeControlServer.ShowCommand]);
-                }).Wait(2000);
+                try { AllowSetForegroundWindow(AsfwAny); } catch { }
 
+                bool dispatched = Task.Run(async () =>
+                {
+                    for (int attempt = 0; attempt < 3; attempt++)
+                    {
+                        if (await EcosysContextMenu.DispatchToRunningDaemonAsync(dispatchPayload))
+                            return true;
+                        await Task.Delay(300);
+                    }
+                    return false;
+                }).GetAwaiter().GetResult();
+
+                if (dispatched)
+                {
+                    _singleInstanceMutex.Dispose();
+                    Current.Exit();
+                    return;
+                }
+
+                // Existing instance is frozen/unreachable; replace it so opening the app never silently fails
                 _singleInstanceMutex.Dispose();
-                Current.Exit();
-                return;
+                int currentPid = Environment.ProcessId;
+                foreach (var proc in Process.GetProcessesByName("Ecosys.App"))
+                {
+                    try
+                    {
+                        if (proc.Id != currentPid)
+                            proc.Kill(entireProcessTree: true);
+                    }
+                    catch { }
+                    finally { proc.Dispose(); }
+                }
+                Thread.Sleep(250);
+                _singleInstanceMutex = new Mutex(true, MutexName, out _);
             }
 
             AirPlayMirrorService.CleanupOrphanedProcesses();
             InitialiseServices();
             WireServiceEvents();
+            NamedPipeServer.Start();
             _ = StartServicesAsync();
-            try { BuildTrayIcon(); } catch { }
+            try { BuildTrayIcon(); } catch { IsTrayIconActive = false; }
 
             MainWindowInstance = new MainWindow();
-            MainWindowInstance.Activate();
+            ShowMainWindow();
 
             if (!string.IsNullOrEmpty(initialAirDropFile) && File.Exists(initialAirDropFile))
             {
@@ -340,23 +387,27 @@ public partial class App : Application
 
     private static async Task StartServicesAsync()
     {
-        try
-        {
-            MdnsService.StartAdvertising(Environment.MachineName, WebSocketServer.Port);
-            MdnsService.StartDiscovery(peer => DiscoveredIPhoneHost = peer.IpAddress);
-            await WebSocketServer.StartAsync();
-            await AirDropServer.StartAsync();
-            NamedPipeServer.Start();
-            ClipboardSync.Start();
-            FocusState.Start();
+        TryRunSync(() => MdnsService.StartAdvertising(Environment.MachineName, WebSocketServer.Port));
+        TryRunSync(() => MdnsService.StartDiscovery(peer => DiscoveredIPhoneHost = peer.IpAddress));
+        await TryRunAsync(() => WebSocketServer.StartAsync());
+        await TryRunAsync(() => AirDropServer.StartAsync());
+        TryRunSync(() => ClipboardSync.Start());
+        TryRunSync(() => FocusState.Start());
 
-            var targetName = PairingManager.PairedDevice?.DeviceName ?? "iPhone";
-            _ = AncsClient.StartAsync(targetName);
-        }
-        catch (Exception ex)
-        {
-            Debug.WriteLine($"[Ecosys] Service start error: {ex}");
-        }
+        var targetName = PairingManager.PairedDevice?.DeviceName ?? "iPhone";
+        _ = AncsClient.StartAsync(targetName);
+    }
+
+    private static void TryRunSync(Action action)
+    {
+        try { action(); }
+        catch (Exception ex) { Debug.WriteLine($"[Ecosys] Service start error: {ex}"); }
+    }
+
+    private static async Task TryRunAsync(Func<Task> action)
+    {
+        try { await action(); }
+        catch (Exception ex) { Debug.WriteLine($"[Ecosys] Service start error: {ex}"); }
     }
 
     private void BuildTrayIcon()
@@ -370,6 +421,7 @@ public partial class App : Application
         };
         _trayIcon.ForceCreate();
         _trayIcon.LeftClickCommand = new RelayTrayCommand(ShowMainWindow);
+        IsTrayIconActive = true;
     }
 
     private MenuFlyout BuildTrayContextMenu()
@@ -408,12 +460,16 @@ public partial class App : Application
 
     private static void ShowMainWindow()
     {
-        if (MainWindowInstance is null) return;
-        MainWindowInstance.Activate();
+        MainWindowInstance ??= new MainWindow();
         var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(MainWindowInstance);
         var windowId = Win32Interop.GetWindowIdFromWindow(hwnd);
         AppWindow.GetFromWindowId(windowId)?.Show();
+        ShowWindow(hwnd, IsIconic(hwnd) ? SwRestore : SwShow);
+        SetForegroundWindow(hwnd);
+        MainWindowInstance.Activate();
     }
+
+    internal static void ShutdownFromWindowClose() => (Current as App)?.QuitApp();
 
     private void QuitApp()
     {
